@@ -5,14 +5,14 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 const PAGES = [
-  { path: '/diagnosis', label: 'Trauma Assessment', icon: '📋', done: true },
-  { path: '/dashboard', label: 'Recovery Dashboard', icon: '📊', done: true },
-  { path: '/aminagpt', label: 'AminaGPT Counseling', icon: '🤖', done: false },
-  { path: '/boss-fight', label: 'Boss Fight: Finals', icon: '⚔️', done: false },
-  { path: '/netflix', label: 'Mandatory Rest Protocol', icon: '📺', done: false },
-  { path: '/linkedin', label: 'Career Delusion Centre', icon: '💼', done: false },
-  { path: '/predictor', label: 'Fate Predictor', icon: '🎡', done: false },
-  { path: '/gift', label: '??? CLASSIFIED ???', icon: '🎁', done: false },
+  { path: '/diagnosis', label: 'Trauma Assessment', icon: '📋' },
+  { path: '/dashboard', label: 'Recovery Dashboard', icon: '📊' },
+  { path: '/aminagpt', label: 'AminaGPT Counseling', icon: '🤖' },
+  { path: '/boss-fight', label: 'Boss Fight: Finals', icon: '⚔️' },
+  { path: '/netflix', label: 'Mandatory Rest Protocol', icon: '📺' },
+  { path: '/linkedin', label: 'Career Delusion Centre', icon: '💼' },
+  { path: '/predictor', label: 'Fate Predictor', icon: '🎡' },
+  { path: '/gift', label: '??? CLASSIFIED ???', icon: '🎁' },
 ];
 
 export default function DashboardPage() {
@@ -23,11 +23,23 @@ export default function DashboardPage() {
   const [gpa, setGpa] = useState('???');
   const [trauma, setTrauma] = useState(87);
   const [tick, setTick] = useState(0);
+  const [completedPages, setCompletedPages] = useState<string[]>(['diagnosis', 'dashboard']);
   const [alerts, setAlerts] = useState<string[]>([
     'Detected: 3 unopened study guides',
     'Warning: Motivation critically low',
     'Alert: Sleep debt at 847 hours',
   ]);
+
+  useEffect(() => {
+    const sid = document.cookie.match(/ministry_session=([^;]+)/)?.[1] || 'anon';
+    fetch(`/api/progress?sessionId=${sid}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.completed && data.completed.length > 0) {
+          setCompletedPages(prev => Array.from(new Set([...prev, ...data.completed])));
+        }
+      });
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -111,29 +123,39 @@ export default function DashboardPage() {
               📁 RECOVERY PROTOCOL — ACTIVE MODULES
             </h2>
             <div className="space-y-2">
-              {PAGES.map((page, i) => (
-                <Link
-                  key={i}
-                  href={page.path}
-                  id={`nav-${page.path.replace('/', '')}`}
-                  onClick={() => markPage(page.path.replace('/', ''))}
-                  className="flex items-center gap-3 p-3 rounded-sm transition-all block"
-                  style={{
-                    background: page.done ? 'rgba(200,168,75,0.05)' : 'var(--surface2)',
-                    border: `1px solid ${page.done ? 'var(--accent)' : 'var(--border)'}`,
-                    textDecoration: 'none',
-                    color: 'var(--text)',
-                  }}
-                >
-                  <span className="text-xl">{page.icon}</span>
-                  <div className="flex-1">
-                    <p className="mono text-sm">{page.label}</p>
-                  </div>
-                  <span className="mono text-xs" style={{ color: page.done ? 'var(--stamp-green)' : 'var(--muted)' }}>
-                    {page.done ? '✓ DONE' : '→ ENTER'}
-                  </span>
-                </Link>
-              ))}
+              {PAGES.map((page, i) => {
+                const pageId = page.path.replace('/', '');
+                const isDone = completedPages.includes(pageId);
+                const otherPages = PAGES.filter(p => p.path !== '/gift').map(p => p.path.replace('/', ''));
+                const isLocked = page.path === '/gift' && !otherPages.every(p => completedPages.includes(p));
+
+                return (
+                  <Link
+                    key={i}
+                    href={isLocked ? '#' : page.path}
+                    id={`nav-${pageId}`}
+                    onClick={(e) => {
+                      if (isLocked) { e.preventDefault(); return; }
+                      markPage(pageId);
+                    }}
+                    className={`flex items-center gap-3 p-3 rounded-sm transition-all block ${isLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    style={{
+                      background: isDone ? 'rgba(200,168,75,0.05)' : 'var(--surface2)',
+                      border: `1px solid ${isDone ? 'var(--accent)' : 'var(--border)'}`,
+                      textDecoration: 'none',
+                      color: 'var(--text)',
+                    }}
+                  >
+                    <span className="text-xl">{page.icon}</span>
+                    <div className="flex-1">
+                      <p className="mono text-sm">{page.label}</p>
+                    </div>
+                    <span className="mono text-xs" style={{ color: isDone ? 'var(--stamp-green)' : (isLocked ? 'var(--stamp-red)' : 'var(--muted)') }}>
+                      {isDone ? '✓ DONE' : (isLocked ? '🔒 LOCKED' : '→ ENTER')}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
 

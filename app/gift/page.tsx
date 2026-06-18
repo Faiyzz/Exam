@@ -217,12 +217,15 @@ const BreachGame = ({ onWin }: { onWin: () => void }) => {
            <h2 className="stamp-font text-3xl md:text-5xl text-red-600 animate-pulse bg-black/50 inline-block p-4 rounded">WARNING: FINAL EXAMINER APPROACHING</h2>
         )}
         {s.phase === 'boss' && s.boss && (
-           <div className="bg-black/50 inline-block p-4 rounded">
+           <div className="bg-black/50 inline-block p-4 rounded relative">
              <h2 className="stamp-font text-3xl text-red-500 mb-2">FINAL EXAMINER</h2>
              <div className="w-64 mx-auto bg-gray-800 h-4 border-2 border-red-900">
                <div className="bg-red-500 h-full transition-all" style={{ width: `${Math.max(0, s.boss.hp / 50) * 100}%` }}></div>
              </div>
-             <p className="mono text-white mt-2 blink text-xs md:text-sm">DODGE THE EXAMS & SHOOT! GRAB CHATGPT 🚀</p>
+             <p className="mono text-white mt-2 blink text-xs md:text-sm">DODGE THE EXAMS & SHOOT!</p>
+             <p className="mono text-yellow-400 mt-2 text-xs md:text-sm animate-pulse drop-shadow-[0_0_5px_rgba(255,255,0,0.8)]">
+               ⚠ Take help from ChatGPT! Look for the missile 🚀
+             </p>
            </div>
         )}
       </div>
@@ -748,6 +751,12 @@ export default function GiftPage() {
           </div>{/* end right column */}
 
         </div>{/* end flex row */}
+
+        <div className="mt-8 text-center no-print">
+          <button className="btn-ministry px-8 py-3 text-lg" onClick={() => router.push('/dashboard')}>
+            Return to Dashboard ➔
+          </button>
+        </div>
       </div>
     </div>
   );
