@@ -23,7 +23,17 @@ export async function initDb() {
   `;
 }
 
+let initialized = false;
+
+async function ensureInit() {
+  if (!initialized) {
+    await initDb();
+    initialized = true;
+  }
+}
+
 export async function getSession(sessionId: string) {
+  await ensureInit();
   const rows = await sql`
     SELECT * FROM ministry_sessions WHERE session_id = ${sessionId}
   `;
@@ -31,6 +41,7 @@ export async function getSession(sessionId: string) {
 }
 
 export async function createOrUpdateSession(sessionId: string, page: string) {
+  await ensureInit();
   await sql`
     INSERT INTO ministry_sessions (session_id, completed_pages)
     VALUES (${sessionId}, ARRAY[${page}])
@@ -43,13 +54,23 @@ export async function createOrUpdateSession(sessionId: string, page: string) {
   `;
 }
 
+export async function saveMessage(sessionId: string, role: string, content: string) {
+  await ensureInit();
+  await sql`
+    INSERT INTO aminagpt_messages (session_id, role, content)
+    VALUES (${sessionId}, ${role}, ${content})
+  `;
+}
+
 export async function unlockGift(sessionId: string) {
+  await ensureInit();
   await sql`
     UPDATE ministry_sessions SET unlocked_gift = TRUE WHERE session_id = ${sessionId}
   `;
 }
 
 export async function checkGiftUnlocked(sessionId: string) {
+  await ensureInit();
   const rows = await sql`
     SELECT unlocked_gift, completed_pages FROM ministry_sessions WHERE session_id = ${sessionId}
   `;

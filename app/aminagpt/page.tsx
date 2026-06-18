@@ -60,9 +60,15 @@ export default function AminaGPTPage() {
       }
     }
 
+    const sid = document.cookie.match(/ministry_session=([^;]+)/)?.[1] || 'anon';
+
     setStage(nextStage);
     setMessages(prev => [...prev, { role: 'amina', content: responseText }]);
     setLoading(false);
+
+    // Save to DB
+    fetch('/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sid, role: 'user', content: userMsg }) });
+    fetch('/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sid, role: 'assistant', content: responseText }) });
   };
 
   return (
